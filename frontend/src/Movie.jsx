@@ -2,18 +2,18 @@ import React from "react";
 
 function Movie(props){
 
-    function handleClick(index){
-        console.log(index);
-        props.onDeleteMovie(index);
+    function handleClick(id){
+        console.log(id);
+        props.onDeleteMovie(id);
     }
     
     return ((props.movies.length===0)?(<p className="no-movies">No Movies added yet</p>):(<div>
         <h1>My Watchlist</h1>
         <ul>
-            {props.movies.map((movie,index)=>{
+            {props.movies.map((movie)=>{
                 return <div className="movie-item">
-                    <li>{movie}</li>
-                    <button onClick={()=>handleClick(index)} className="delete-btn">Delete</button>
+                    <li>{movie.title}</li>
+                    <button onClick={()=>handleClick(movie.id)} className="delete-btn">Delete</button>
                     </div>
             })}
         </ul>
