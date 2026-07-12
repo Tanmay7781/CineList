@@ -1,9 +1,13 @@
 import express from "express";
 import pg from "pg";
 import cors from "cors";
+import dotenv from "dotenv";
 
 const app = express();
 const port = 3000;
+dotenv.config();
+
+console.log();
 
 app.use(express.json());
 app.use(cors());
@@ -17,8 +21,33 @@ const db = new pg.Client({
 });
 
 db.connect()
-.then(()=>console.log("Connected to PostgreSQL"))
-.catch(err=>console.log(err));
+    .then(() => console.log("Connected to PostgreSQL"))
+    .catch(err => console.log(err));
+
+app.get("/test", async (req, res) => {
+
+    try {
+        const response = await fetch(
+            "https://api.themoviedb.org/3/search/movie?query=Interstellar",
+            {
+                headers: {
+                    Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        console.log(data.results[0]);
+
+        res.send("Success");
+    } catch (err) {
+        console.error(err);
+        console.error(err.cause);   // <-- important
+        res.status(500).send("Error");
+    }
+});
+
 
 app.get("/movies", async (req, res) => {
     try {
@@ -36,25 +65,40 @@ app.get("/movies", async (req, res) => {
 app.post("/movies", async (req, res) => {
     const { title } = req.body;
 
-    if(!title || title.trim()===""){
-        return res.status(400).json({
-            message: "Movie title required"
-        });
-    }
-
     try {
-        await db.query(
-            "INSERT INTO movies(title) VALUES($1)",
-            [title]
-        );
+        const response = await fetch(`https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}`, {
+            headers: {
+                Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`
+            }
+        });
 
-        res.status(201).json({
-            message: "Movie Added"
-        });
+        if (!response.ok) {
+            return res.status(response.status).json({
+                message: "TMDB request failed"
+            });
+        }
+
+
+        const data = await response.json();
+        if (data.results.length === 0) {
+            return res.status(404).json({
+                message: "Movie not found"
+            });
+
+        }
+        const movie = data.results[0];
+
+        await db.query("INSERT INTO movies (title,tmdb_id,overview,poster_path,release_date,vote_average) VALUES ($1,$2,$3,$4,$5,$6)",
+            [movie.title, movie.id, movie.overview, movie.poster_path, movie.release_date, movie.vote_average]);
+
+        res.status(201).json(movie);
+
     } catch (err) {
+        console.log(err);
         res.status(500).json({
-            message: "Database Error"
+            message: "Something went wrong"
         });
+
     }
 
 });
