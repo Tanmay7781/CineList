@@ -24,27 +24,55 @@ db.connect()
     .then(() => console.log("Connected to PostgreSQL"))
     .catch(err => console.log(err));
 
-app.get("/test", async (req, res) => {
+// app.get("/test", async (req, res) => {
 
-    try {
-        const response = await fetch(
-            "https://api.themoviedb.org/3/search/movie?query=Interstellar",
-            {
-                headers: {
-                    Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`
-                }
+//     try {
+//         const response = await fetch(
+//             "https://api.themoviedb.org/3/search/movie?query=Interstellar",
+//             {
+//                 headers: {
+//                     Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`
+//                 }
+//             }
+//         );
+
+//         const data = await response.json();
+
+//         console.log(data.results[0]);
+
+//         res.send("Success");
+//     } catch (err) {
+//         console.error(err);
+//         console.error(err.cause);   // <-- important
+//         res.status(500).send("Error");
+//     }
+// });
+
+app.get("/search", async (req,res)=>{
+    const {query} = req.query;
+    try{
+        const response = await fetch(`https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(query)}`,{
+            headers:{
+                Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`
             }
-        );
+        });
+
+        if(!response.ok){
+            return res.status(response.status).json({
+                message: "TMDb failed to respond"
+            })
+        }
 
         const data = await response.json();
+        res.json(data.results);
+        console.log(data.results);
+        
 
-        console.log(data.results[0]);
-
-        res.send("Success");
-    } catch (err) {
-        console.error(err);
-        console.error(err.cause);   // <-- important
-        res.status(500).send("Error");
+    } catch(err){
+        res.status(500).json({
+            message: "Internal Server Error"
+        });
+        console.log(err);
     }
 });
 
@@ -63,31 +91,9 @@ app.get("/movies", async (req, res) => {
 
 
 app.post("/movies", async (req, res) => {
-    const { title } = req.body;
-
+    const movie = req.body;
+    
     try {
-        const response = await fetch(`https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(title)}`, {
-            headers: {
-                Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`
-            }
-        });
-
-        if (!response.ok) {
-            return res.status(response.status).json({
-                message: "TMDB request failed"
-            });
-        }
-
-
-        const data = await response.json();
-        if (data.results.length === 0) {
-            return res.status(404).json({
-                message: "Movie not found"
-            });
-
-        }
-        const movie = data.results[0];
-
         await db.query("INSERT INTO movies (title,tmdb_id,overview,poster_path,release_date,vote_average) VALUES ($1,$2,$3,$4,$5,$6)",
             [movie.title, movie.id, movie.overview, movie.poster_path, movie.release_date, movie.vote_average]);
 

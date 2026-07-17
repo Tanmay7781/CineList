@@ -49,3 +49,7 @@
 .Input button:active {
   transform: translateY(0);
 }
+
+.search-container{
+    position: relative;
+}

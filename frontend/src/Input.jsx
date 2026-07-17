@@ -1,28 +1,85 @@
-import React, { use, useState } from "react";
+import React, { useState, useEffect } from "react";
+import Suggestions from "./Suggestions.jsx";
 import './Input.css';
 
-function Input(props){
-    const [value,setValue] = useState("");
-    const [submit,setSubmit] = useState(false);
+function Input(props) {
+    const [searchText, setSearchText] = useState("");
+    const [suggestions, setSuggestions] = useState([]);
+    const [selectedMovie,setSelectedMovie] = useState(null);
 
-    function handleChange(event){
-        setValue(event.target.value);
+    function handleChange(event) {
+        setSearchText(event.target.value);
+        setSelectedMovie(null);
     }
 
-    function onSubmit(){
-        if(value.trim()==="") {
-            alert("Enter a valid movie name!!");
-            return ;
+    useEffect(() => {
+        const timer = setTimeout(async () => {
+            if (searchText.trim() === "") {
+                setSuggestions([]);
+                return;
+            }
+
+            if(selectedMovie!==null){
+                return;
+            }
+
+            const response = await fetch(`http://localhost:3000/search?query=${encodeURIComponent(searchText)}`);
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+            setSuggestions(data.slice(0,8));
+
+        }, 300);
+
+        return (() => {
+            clearTimeout(timer);
+        });
+
+    }, [searchText]);
+
+    function handleSelectMovie(movie){
+        setSelectedMovie(movie);
+        setSearchText(movie.title);
+        setSuggestions([]);
+    }
+
+    function onSubmit() {
+
+        if (searchText.trim() === "" || selectedMovie===null) {
+            alert("Please select a movie from the suggestions.");
+            return;
         }
-        {props.onAddMovie(value)};
-        setSubmit(true);
-        setValue("");
+        { props.onAddMovie(selectedMovie) };
+
+        setSearchText("");
     }
 
-    return <div className="Input">
-        <input type="text" placeholder="Enter movie name" onChange={handleChange} value={value} />
-        <button onClick={onSubmit}>Add Movie</button>
-    </div>;
+    return (
+        <div className="search-container">
+            <div className="Input">
+                <input
+                    type="text"
+                    placeholder="Enter movie name"
+                    onChange={handleChange}
+                    value={searchText}
+                />
+
+                <button
+                    onClick={onSubmit}>
+                    Add Movie
+                </button>
+            
+            </div>
+
+            <Suggestions 
+                suggestions={suggestions}
+                onSelectMovie = {handleSelectMovie} 
+            />
+        </div>
+    );
 }
 
 export default Input;

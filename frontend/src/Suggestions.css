@@ -1,0 +1,75 @@
+.suggestions {
+    width: 100%;
+    position:absolute;
+    background: #16161f;
+
+    border: 1px solid rgba(255,255,255,.08);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.suggestion-item {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    padding: 14px 18px;
+
+    cursor: pointer;
+
+    transition: background .2s ease;
+}
+
+.suggestion-item:hover {
+    background: rgba(124,92,255,.15);
+}
+
+.movie-poster {
+    width: 60px;
+    height: 90px;
+
+    object-fit: cover;
+
+    border-radius: 8px;
+
+    flex-shrink: 0;
+}
+
+.suggestion-details {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    flex: 1;
+}
+
+.suggestion-title {
+    color: white;
+
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.suggestion-meta {
+    display: flex;
+    gap: 18px;
+
+    color: #9ca3af;
+
+    font-size: .9rem;
+}
+
+.suggestion-rating {
+    color: #ffd54f;
+
+    font-weight: 600;
+}
+
+.suggestion-year {
+    color: #9ca3af;
+}

@@ -1,4 +1,5 @@
 import React from "react";
+import noposter from "./assets/noposter.png";
 
 function Movie(props){
 
@@ -14,7 +15,7 @@ function Movie(props){
                 return <div className="movie-item">
                     <img 
                         className = "movie-poster" 
-                        src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`} 
+                        src={movie.poster_path?`https://image.tmdb.org/t/p/w500${movie.poster_path}`:noposter} 
                         alt = {movie.title} 
                     />
 
