@@ -1,5 +1,6 @@
 import React from "react";
 import './Suggestions.css';
+import noposter from "./assets/noposter.png";
 
 function Suggestions(props) {
 
@@ -9,10 +10,10 @@ function Suggestions(props) {
 
                 return (
 
-                    <div key={movie.id} className="suggestion-item" onClick={()=>props.onSelectMovie(movie)}>
+                    <div key={movie.id} className="suggestion-item" onClick={() => props.onSelectMovie(movie)}>
                         <img
-                            className="movie-poster"
-                            src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                            className="suggestion-poster"
+                            src={movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : noposter}
                             alt={movie.title}
                         />
 

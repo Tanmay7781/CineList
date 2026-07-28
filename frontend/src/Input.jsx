@@ -23,7 +23,7 @@ function Input(props) {
                 return;
             }
 
-            const response = await fetch(`http://localhost:3000/search?query=${encodeURIComponent(searchText)}`);
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/search?query=${encodeURIComponent(searchText)}`);
 
             if (!response.ok) {
                 return;
