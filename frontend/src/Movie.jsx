@@ -8,6 +8,7 @@ function Movie(props){
         props.onDeleteMovie(id);
     }
     
+    
     return ((props.movies.length===0)?(<p className="no-movies">No Movies added yet</p>):(<div>
         <h1>My Watchlist</h1>
         <ul>

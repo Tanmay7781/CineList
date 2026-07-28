@@ -15,11 +15,18 @@ app.use(cors({
     origin: process.env.CLIENT_URL,
     credentials: true
 }));
+
+app.set("trust proxy",1)
 app.use(
     session({
         secret: process.env.SESSION_SECRET,
         resave: false,
-        saveUninitialized: false
+        saveUninitialized: false,
+        cookie:{
+            secure:true,
+            sameSite:"none",
+            maxAge: 1000 * 60 * 60 * 24
+        }
     })
 );
 

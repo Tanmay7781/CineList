@@ -54,9 +54,15 @@ function App() {
         credentials: "include"
       });
       const data = await response.json();
-      setMovie(data);
+      if (response.ok) {
+        setMovie(data);
+      } else {
+        setMovie([]);
+        console.log(data.message);
+      }
     } catch (err) {
       console.log(err);
+      setMovie([]);
     }
   }
 
