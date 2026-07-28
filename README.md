@@ -36,8 +36,6 @@ Deployment
 
 ## Live Demo
 
-(Your Render frontend link)
+https://cinelist-frontend.onrender.com/
 
-## Screenshots
 
-(Add screenshots)
