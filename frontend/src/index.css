@@ -17,26 +17,6 @@ body {
     radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.1), transparent 40%);
 }
 
-
-/* body {
-  font-family: "Sora", sans-serif;
-  min-height: 100vh;
-  background: #0a0a0f;
-  background-image:
-    radial-gradient(circle at 15% 20%, rgba(124, 92, 255, 0.15), transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.1), transparent 40%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-} */
-
-/* #root {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-} */
-
 #root{
     width:100%;
     min-height:100vh;

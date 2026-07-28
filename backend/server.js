@@ -5,14 +5,15 @@ import dotenv from "dotenv";
 import bcrypt from "bcrypt";
 import session from "express-session";
 
-const app = express();
-const port = 3000;
 dotenv.config();
+const app = express();
+const port = process.env.PORT || 3000;
+
 
 app.use(express.json());
 app.use(cors({
-    origin:"http://localhost:5173",
-    credentials:true
+    origin: "http://localhost:5173",
+    credentials: true
 }));
 app.use(
     session({
@@ -23,11 +24,10 @@ app.use(
 );
 
 const db = new pg.Client({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false
+    }
 });
 
 db.connect()
@@ -35,30 +35,30 @@ db.connect()
     .catch(err => console.log(err));
 
 app.get("/auth/status", (req, res) => {
-    if(!req.session.userId){
+    if (!req.session.userId) {
         return res.status(401).json({
-            loggedIn:false
+            loggedIn: false
         });
     }
 
     res.status(200).json({
-        loggedIn:true,
-        userId : req.session.userId
+        loggedIn: true,
+        userId: req.session.userId
     });
 });
 
-app.post("/logout", async (req,res) => {
-    req.session.destroy((err)=>{
-        if(err){
+app.post("/logout", async (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
             console.log(err);
 
             return res.status(500).json({
-                message:"Could not log out"
+                message: "Could not log out"
             });
         }
 
         res.status(200).json({
-            message:"Logout successful"
+            message: "Logout successful"
         })
     })
 });
